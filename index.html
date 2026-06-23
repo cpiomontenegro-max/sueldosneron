@@ -328,7 +328,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function hoy(){return new Date().toISOString().slice(0,10);}
 
 // ── API ──────────────────────────────────────────────────
-const API='https://script.google.com/macros/s/AKfycbwTxUVw4ESQbEpE7MViDk2J7ZpvgeZ4bzCWwmYbbjnNMY27CdRIkIT3SAzIqMBSMFzd-Q/exec';
+const API='https://script.google.com/macros/s/AKfycbyrc6uSfHplw7KGlPT7Y8NBWYBxk_xB9KNuZy9qDG46hjgYckWkPPThPGBhIxhLn7LKkA/exec';
 async function apiGet(){const r=await fetch(API+'?action=getAll');return r.json();}
 async function apiPost(body){const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});return r.json();}
 
