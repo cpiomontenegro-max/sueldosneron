@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquidación de Sueldos</title>
+<style>
+:root{--bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;--border:#e0ddd4;--border2:#ccc9be;--text:#1a1a18;--text2:#6b6960;--text3:#9e9b91;--green:#1a6b3c;--green-bg:#e8f5ee;--red:#b03020;--red-bg:#faeae7;--amber:#8a5c00;--amber-bg:#fdf3dc;--blue:#1a4a8a;--blue-bg:#e8f0fb;--acc:#2d6a4f;--acc-light:#d8ede3;--r:10px;--rs:6px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:12px;height:54px;position:sticky;top:0;z-index:100;}
+.logo{font-size:15px;font-weight:600;color:var(--acc);letter-spacing:-.3px;}
+.logo span{color:var(--text3);font-weight:400;}
+nav{display:flex;gap:2px;margin-left:auto;}
+nav button{background:none;border:none;padding:6px 12px;border-radius:var(--rs);font-size:13px;color:var(--text2);cursor:pointer;font-weight:500;font-family:inherit;}
+nav button:hover{background:var(--surface2);}
+nav button.active{background:var(--acc-light);color:var(--acc);}
+.summary-bar{background:var(--acc);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.summary-bar .sb-label{font-size:12px;opacity:.8;}
+.summary-bar .sb-val{font-size:17px;font-weight:700;margin-top:1px;}
+.summary-bar .sb-item{display:flex;flex-direction:column;}
+.summary-bar .sb-divider{width:1px;height:36px;background:rgba(255,255,255,.3);}
+.sb-controls{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.sb-controls select{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:var(--rs);color:#fff;padding:5px 10px;font-size:13px;font-family:inherit;outline:none;}
+.sb-controls select option{background:#2d6a4f;color:#fff;}
+main{max-width:900px;margin:0 auto;padding:20px 16px;}
+.page{display:none;}.page.active{display:block;}
+.page-title{font-size:19px;font-weight:600;margin-bottom:18px;letter-spacing:-.3px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px;}
+.card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:12px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:12px;color:var(--text2);font-weight:500;}
+.field input,.field select{border:1px solid var(--border2);border-radius:var(--rs);padding:7px 10px;font-size:14px;color:var(--text);background:var(--surface);outline:none;width:100%;font-family:inherit;}
+.field input:focus,.field select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-light);}
+.field input[readonly]{background:var(--surface2);color:var(--text2);cursor:default;}
+.row-data{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.row-data:last-child{border-bottom:none;}
+.row-data .lbl{color:var(--text2);}
+.row-data .val{font-weight:600;}
+.val.pos{color:var(--green);}.val.neg{color:var(--red);}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0 0;margin-top:8px;border-top:2px solid var(--text);font-size:17px;font-weight:700;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit;}
+.btn:hover{background:var(--surface2);}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc);}
+.btn.primary:hover{background:#235c43;}
+.btn.danger{background:var(--red-bg);color:var(--red);border-color:#e8b8b0;}
+.btn.sm{padding:4px 9px;font-size:12px;}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.tag.green{background:var(--green-bg);color:var(--green);}
+.tag.amber{background:var(--amber-bg);color:var(--amber);}
+.tag.blue{background:var(--blue-bg);color:var(--blue);}
+.wa-box{background:#e9fde0;border:1px solid #c2eaad;border-radius:var(--rs);padding:14px;font-size:13px;line-height:1.75;white-space:pre-wrap;font-family:inherit;color:#1a2e14;margin-top:10px;}
+.emp-card{display:flex;align-items:center;gap:12px;padding:11px;background:var(--surface2);border-radius:var(--rs);margin-bottom:8px;}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--acc-light);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.emp-info{flex:1;}
+.emp-name{font-weight:600;font-size:14px;}
+.emp-salary{font-size:12px;color:var(--text2);}
+.plan-card{border:1px solid var(--border);border-radius:var(--rs);padding:12px;margin-bottom:8px;background:var(--surface);}
+.plan-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.plan-desc{font-weight:600;font-size:14px;}
+.plan-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.progress-bar{height:4px;background:var(--border);border-radius:10px;margin-top:8px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--acc);border-radius:10px;}
+.hist-item{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:background .1s;}
+.hist-item:hover{background:var(--surface2);}
+.hist-item:last-child{border-bottom:none;}
+.hi-title{font-weight:600;font-size:14px;}
+.hi-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.hist-right{display:flex;align-items:center;gap:10px;}
+.hist-total{font-weight:700;font-size:15px;color:var(--green);}
+.sep{height:1px;background:var(--border);margin:12px 0;}
+.cuota-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--red-bg);border-radius:var(--rs);margin-bottom:6px;font-size:13px;}
+.cuota-chip span{color:var(--red);font-weight:600;}
+.cuota-chip small{color:var(--text2);}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:10px 18px;border-radius:var(--rs);font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;}
+.empty{text-align:center;padding:30px;color:var(--text3);font-size:14px;}
+.loading{text-align:center;padding:30px;color:var(--text3);font-size:14px;}
+.loading::after{content:'';display:inline-block;width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;margin-left:8px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--r);padding:22px;width:480px;max-width:95vw;box-shadow:0 8px 32px rgba(0,0,0,.14);max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:14px;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+.toggle-group{display:flex;background:var(--surface2);border-radius:var(--rs);padding:3px;gap:2px;margin-bottom:14px;border:1px solid var(--border);}
+.toggle-group button{flex:1;padding:7px;border:none;border-radius:5px;font-size:13px;font-weight:500;cursor:pointer;background:none;color:var(--text2);font-family:inherit;}
+.toggle-group button.active{background:var(--surface);color:var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.notice{padding:9px 13px;border-radius:var(--rs);font-size:13px;margin-bottom:12px;}
+.notice.warn{background:var(--amber-bg);color:var(--amber);border:1px solid #e8d090;}
+.detail-section{margin-bottom:14px;}
+.detail-section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:8px;}
+@media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr;}nav button span{display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Sueldos <span>/ Liquidación</span></div>
+  <nav>
+    <button class="active" onclick="goTo('liq',this)">📋 <span>Liquidar</span></button>
+    <button onclick="goTo('planes',this)">📦 <span>Planes</span></button>
+    <button onclick="goTo('emps',this)">👥 <span>Empleados</span></button>
+    <button onclick="goTo('hist',this)">🕑 <span>Historial</span></button>
+  </nav>
+</header>
+
+<div class="summary-bar">
+  <div class="sb-item">
+    <div class="sb-label">Total a pagar</div>
+    <div class="sb-val" id="sb-total">$ 0</div>
+  </div>
+  <div class="sb-divider"></div>
+  <div class="sb-item">
+    <div class="sb-label">Liquidaciones</div>
+    <div class="sb-val" id="sb-count">0</div>
+  </div>
+  <div class="sb-divider"></div>
+  <div class="sb-item">
+    <div class="sb-label">Período</div>
+    <div class="sb-val" id="sb-periodo">—</div>
+  </div>
+  <div class="sb-controls">
+    <select id="sb-mes" onchange="updateSummary()">
+      <option>ENERO</option><option>FEBRERO</option><option>MARZO</option>
+      <option>ABRIL</option><option>MAYO</option><option>JUNIO</option>
+      <option>JULIO</option><option>AGOSTO</option><option>SEPTIEMBRE</option>
+      <option>OCTUBRE</option><option>NOVIEMBRE</option><option>DICIEMBRE</option>
+    </select>
+    <select id="sb-anio" onchange="updateSummary()"></select>
+  </div>
+</div>
+
+<main>
+<!-- LIQUIDAR -->
+<div id="page-liq" class="page active">
+  <div class="toggle-group">
+    <button class="active" onclick="setModo('sueldo',this)">💰 Sueldo mensual</button>
+    <button onclick="setModo('aguinaldo',this)">🎄 Aguinaldo (SAC)</button>
+  </div>
+  <div class="card">
+    <div class="grid2">
+      <div class="field"><label>Empleado</label><select id="sel-emp" onchange="onEmpChange()"><option value="">— Seleccionar —</option></select></div>
+      <div class="field"><label>Mes a liquidar</label>
+        <select id="sel-mes" onchange="onMesChange()">
+          <option>ENERO</option><option>FEBRERO</option><option>MARZO</option>
+          <option>ABRIL</option><option>MAYO</option><option>JUNIO</option>
+          <option>JULIO</option><option>AGOSTO</option><option>SEPTIEMBRE</option>
+          <option>OCTUBRE</option><option>NOVIEMBRE</option><option>DICIEMBRE</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:10px;">
+      <div class="field"><label>Año</label><select id="sel-anio" onchange="onMesChange()"></select></div>
+    </div>
+    <div id="ya-liquidado" class="notice warn" style="display:none;margin-top:10px;">⚠️ Este mes ya fue liquidado para este empleado.</div>
+  </div>
+  <div id="liq-form" style="display:none;">
+    <div class="card">
+      <div class="card-title">Haberes</div>
+      <div class="grid3">
+        <div class="field"><label>Sueldo base ($)</label><input type="number" id="inp-sueldo" readonly></div>
+        <div class="field" id="field-meses" style="display:none;"><label>Meses trabajados</label><input type="number" id="inp-meses" min="1" max="6" value="6" oninput="calcular()"></div>
+        <div class="field" id="field-extra"><label>Extra / Adicional ($)</label><input type="number" id="inp-extra" placeholder="0" oninput="calcular()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Descuentos</div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Consumos / NERON ($)</label>
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="inp-consumos" placeholder="0" oninput="calcular()" style="width:150px;flex-shrink:0;">
+          <input type="text" id="inp-consumos-desc" placeholder="descripción opcional" oninput="calcular()">
+        </div>
+      </div>
+      <div class="card-title" style="margin-bottom:8px;" id="planes-liq-title">Planes de pago activos</div>
+      <div id="planes-en-liq"></div>
+      <div class="sep"></div>
+      <div class="field" id="field-saldo"><label>Total descuento por planes (editable)</label><input type="number" id="inp-saldo" oninput="calcular()"></div>
+    </div>
+    <div class="card"><div class="card-title">Resumen</div><div id="preview-rows"></div></div>
+    <div class="card">
+      <div class="card-title">Mensaje WhatsApp</div>
+      <div class="wa-box" id="wa-msg"></div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="copiar()">📋 Copiar mensaje</button>
+        <button class="btn" id="btn-guardar" onclick="guardarLiq()">💾 Guardar (marcar como pagado)</button>
+      </div>
+    </div>
+  </div>
+  <div id="liq-empty" class="empty"><div style="font-size:38px;margin-bottom:10px;">📄</div><div>Seleccioná un empleado para comenzar</div></div>
+</div>
+
+<!-- PLANES -->
+<div id="page-planes" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+    <div class="page-title" style="margin:0;">Planes de pago</div>
+    <button class="btn primary" onclick="abrirModalPlan()">+ Nuevo plan</button>
+  </div>
+  <div class="field" style="margin-bottom:14px;max-width:220px;"><label>Filtrar por empleado</label><select id="filter-emp-planes" onchange="renderPlanes()"><option value="">Todos</option></select></div>
+  <div id="lista-planes"><div class="loading">Cargando</div></div>
+</div>
+
+<!-- EMPLEADOS -->
+<div id="page-emps" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+    <div class="page-title" style="margin:0;">Empleados</div>
+    <button class="btn primary" onclick="abrirModalEmp()">+ Agregar</button>
+  </div>
+  <div id="lista-emps"><div class="loading">Cargando</div></div>
+</div>
+
+<!-- HISTORIAL -->
+<div id="page-hist" class="page">
+  <div class="page-title">Historial de liquidaciones</div>
+  <div class="grid2" style="margin-bottom:14px;max-width:480px;">
+    <div class="field"><label>Filtrar por empleado</label><select id="filter-emp-hist" onchange="renderHist()"><option value="">Todos</option></select></div>
+    <div class="field"><label>Filtrar por año</label><select id="filter-anio-hist" onchange="renderHist()"><option value="">Todos</option></select></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;"><div id="lista-hist"><div class="loading">Cargando</div></div></div>
+</div>
+</main>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-emp">
+  <div class="modal">
+    <div class="modal-title" id="modal-emp-title">Agregar empleado</div>
+    <div class="field" style="margin-bottom:10px;"><label>Nombre</label><input type="text" id="me-nombre" placeholder="Nombre completo"></div>
+    <div class="field"><label>Sueldo base ($)</label><input type="number" id="me-sueldo" placeholder="0"></div>
+    <div class="modal-footer"><button class="btn" onclick="cerrarModal('modal-emp')">Cancelar</button><button class="btn primary" onclick="guardarEmp()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-plan">
+  <div class="modal">
+    <div class="modal-title">Nuevo plan de pago</div>
+    <div class="field" style="margin-bottom:10px;"><label>Empleado</label><select id="mp-emp"></select></div>
+    <div class="field" style="margin-bottom:10px;"><label>Descripción</label><input type="text" id="mp-desc" placeholder="ej: Taladro, Adelanto enero"></div>
+    <div class="grid2" style="margin-bottom:10px;">
+      <div class="field"><label>Monto total ($)</label><input type="number" id="mp-total" placeholder="0" oninput="calcCuota()"></div>
+      <div class="field"><label>Cantidad de cuotas</label><input type="number" id="mp-cuotas" placeholder="ej: 12" oninput="calcCuota()"></div>
+    </div>
+    <div class="field" style="margin-bottom:10px;"><label>Monto por cuota ($)</label><input type="number" id="mp-monto-cuota" placeholder="Se calcula solo"></div>
+    <div class="field"><label>Cuotas ya pagadas</label><input type="number" id="mp-pagadas" value="0" min="0"></div>
+    <div class="modal-footer"><button class="btn" onclick="cerrarModal('modal-plan')">Cancelar</button><button class="btn primary" onclick="guardarPlan()">Guardar plan</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-detalle">
+  <div class="modal" style="width:520px;">
+    <div class="modal-title" id="det-title">Detalle de liquidación</div>
+    <div id="det-body"></div>
+    <div class="modal-footer"><button class="btn" onclick="cerrarModal('modal-detalle')">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── UTILS ────────────────────────────────────────────────
+function fmt(n){return '$\u00a0'+Math.round(+n||0).toLocaleString('es-AR');}
+function numEl(id){return +document.getElementById(id).value||0;}
+function initials(s){return s.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function cerrarModal(id){document.getElementById(id).classList.remove('open');}
+function toast(msg,dur=2400){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+// ── API ──────────────────────────────────────────────────
+const API='https://script.google.com/macros/s/AKfycbwTxUVw4ESQbEpE7MViDk2J7ZpvgeZ4bzCWwmYbbjnNMY27CdRIkIT3SAzIqMBSMFzd-Q/exec';
+
+async function apiGet(){
+  const r=await fetch(API+'?action=getAll');
+  return r.json();
+}
+async function apiPost(body){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});
+  return r.json();
+}
+
+// ── ESTADO ───────────────────────────────────────────────
+let empleados=[],planes=[],historial=[];
+let modoActual='sueldo',editEmpId=null;
+const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+
+function mesPorDefecto(){const m=new Date().getMonth();return MESES[m===0?11:m-1];}
+function anioPorDefecto(){const d=new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear();}
+
+// ── CARGA INICIAL ────────────────────────────────────────
+async function cargarDatos(){
+  try{
+    const data=await apiGet();
+    empleados=data.empleados||[];
+    planes=(data.planes||[]).map(p=>({...p,cuotas:+p.cuotas,montoCuota:+p.montoCuota,pagadas:+p.pagadas,total:+p.total}));
+    historial=(data.historial||[]).map(h=>({...h,sueldo:+h.sueldo,consumos:+h.consumos,extra:+h.extra,adelantos:+h.adelantos,saldoPlanes:+h.saldoPlanes,total:+h.total,anio:+h.anio}));
+    // Ordenar historial: más reciente primero
+    historial.sort((a,b)=>{
+      const ai=MESES.indexOf(a.mes)+a.anio*12;
+      const bi=MESES.indexOf(b.mes)+b.anio*12;
+      return bi-ai;
+    });
+    syncSelects();
+    buildAnioSelects();
+    document.getElementById('sb-mes').value=mesPorDefecto();
+    updateSummary();
+  }catch(e){
+    toast('Error conectando con Google Sheets',4000);
+    console.error(e);
+  }
+}
+
+// ── AÑOS ─────────────────────────────────────────────────
+function getAnios(){
+  const set=new Set(historial.map(h=>+h.anio||2026));
+  set.add(new Date().getFullYear());
+  return [...set].sort();
+}
+function buildAnioSelects(){
+  const anios=getAnios();
+  ['sb-anio','sel-anio','filter-anio-hist'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const prev=el.value;
+    const isFilter=id.startsWith('filter');
+    el.innerHTML=isFilter?'<option value="">Todos</option>':'';
+    anios.forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent=a;el.appendChild(o);});
+    if(prev&&[...el.options].some(o=>o.value==prev))el.value=prev;
+    else if(!isFilter)el.value=anioPorDefecto();
+  });
+}
+
+// ── SUMMARY ──────────────────────────────────────────────
+function updateSummary(){
+  const mes=document.getElementById('sb-mes').value;
+  const anio=+document.getElementById('sb-anio').value||anioPorDefecto();
+  const liq=historial.filter(h=>h.mes===mes&&(+h.anio||2026)===anio);
+  const total=liq.reduce((s,h)=>s+(+h.total||0),0);
+  document.getElementById('sb-total').textContent=fmt(total);
+  document.getElementById('sb-count').textContent=liq.length;
+  document.getElementById('sb-periodo').textContent=mes+' '+anio;
+}
+
+// ── NAVEGACIÓN ───────────────────────────────────────────
+function goTo(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  btn.classList.add('active');
+  if(page==='emps')renderEmps();
+  if(page==='planes'){syncSelects();renderPlanes();}
+  if(page==='hist'){syncSelects();renderHist();}
+}
+function setModo(m,btn){
+  modoActual=m;
+  document.querySelectorAll('.toggle-group button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('field-meses').style.display=m==='aguinaldo'?'':'none';
+  document.getElementById('field-extra').style.display=m==='sueldo'?'':'none';
+  document.getElementById('planes-liq-title').style.display=m==='aguinaldo'?'none':'';
+  document.getElementById('planes-en-liq').style.display=m==='aguinaldo'?'none':'';
+  document.getElementById('field-saldo').style.display=m==='aguinaldo'?'none':'';
+  if(m==='sueldo'){const empId=document.getElementById('sel-emp').value;if(empId)renderPlanesEnLiq(empId);}
+  calcular();
+}
+
+// ── SELECTS ──────────────────────────────────────────────
+function syncSelects(){
+  ['sel-emp','filter-emp-planes','filter-emp-hist','mp-emp'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const prev=el.value;
+    const isFilter=id.startsWith('filter');const isMain=id==='sel-emp';
+    el.innerHTML=isFilter?'<option value="">Todos</option>':(isMain?'<option value="">— Seleccionar —</option>':'');
+    empleados.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.nombre;el.appendChild(o);});
+    if(prev&&[...el.options].some(o=>o.value===prev))el.value=prev;
+  });
+}
+
+// ── LIQUIDAR ─────────────────────────────────────────────
+function yaLiquidado(empId,mes,anio){
+  return historial.some(h=>h.empId===empId&&h.mes===mes&&(+h.anio||2026)===anio);
+}
+function onEmpChange(){
+  const empId=document.getElementById('sel-emp').value;
+  if(!empId){document.getElementById('liq-form').style.display='none';document.getElementById('liq-empty').style.display='';document.getElementById('ya-liquidado').style.display='none';return;}
+  const emp=empleados.find(e=>e.id===empId);
+  document.getElementById('inp-sueldo').value=emp.sueldo;
+  document.getElementById('inp-consumos').value='';
+  document.getElementById('inp-consumos-desc').value='';
+  document.getElementById('inp-extra').value='';
+  onMesChange();
+}
+function onMesChange(){
+  const empId=document.getElementById('sel-emp').value;if(!empId)return;
+  const mes=document.getElementById('sel-mes').value;
+  const anio=+document.getElementById('sel-anio').value||anioPorDefecto();
+  const liq=yaLiquidado(empId,mes,anio);
+  document.getElementById('ya-liquidado').style.display=liq?'':'none';
+  document.getElementById('liq-form').style.display='';
+  document.getElementById('liq-empty').style.display='none';
+  if(modoActual==='sueldo')renderPlanesEnLiq(empId);
+  calcular();
+}
+function renderPlanesEnLiq(empId){
+  const activos=planes.filter(p=>p.empId===empId&&+p.pagadas<+p.cuotas);
+  const cont=document.getElementById('planes-en-liq');
+  if(!activos.length){cont.innerHTML='<div style="font-size:12px;color:var(--text3);padding:4px 0 8px;">Sin planes activos</div>';document.getElementById('inp-saldo').value='';calcular();return;}
+  cont.innerHTML=activos.map(p=>`<div class="cuota-chip"><span>- ${fmt(p.montoCuota)}</span><small>${p.desc} · cuota ${+p.pagadas+1}/${p.cuotas}</small></div><br>`).join('');
+  document.getElementById('inp-saldo').value=activos.reduce((s,p)=>s+(+p.montoCuota),0);
+  calcular();
+}
+
+function buildMsg(d){
+  const lineas=[];
+  if(d.tipo==='aguinaldo'){lineas.push(`🎄 *Liquidación Aguinaldo (SAC) — ${d.mes} ${d.anio||2026}*`);}
+  else{lineas.push(`💼 *Liquidación de sueldo — ${d.mes} ${d.anio||2026}*`);}
+  lineas.push(`👤 ${d.empNombre}`,'');
+  if(d.tipo==='aguinaldo'){
+    const base=Math.round(+d.sueldo/2*((+d.meses||6)/6));
+    lineas.push(`💰 Sueldo base: ${fmt(d.sueldo)}`);
+    lineas.push(`📊 SAC (${d.meses||6} meses): ${fmt(base)}`);
+  }else{
+    lineas.push(`💰 Sueldo: ${fmt(d.sueldo)}`);
+    if(+d.extra)lineas.push(`➕ Extra: ${fmt(d.extra)}`);
+  }
+  if(+d.consumos)lineas.push(`🔴 Consumos${d.consumosDesc?' ('+d.consumosDesc+')':''}: -${fmt(d.consumos)}`);
+  if(d.planesDetalle&&d.planesDetalle.length){
+    d.planesDetalle.forEach(p=>lineas.push(`🔴 ${p.desc} (cuota ${+p.pagadas+1}/${p.cuotas}): -${fmt(p.montoCuota)}`));
+  }else if(+d.saldoPlanes){
+    lineas.push(`🔴 Planes de pago: -${fmt(d.saldoPlanes)}`);
+  }
+  lineas.push('',`✅ *Total a cobrar: ${fmt(d.total)}*`);
+  return lineas.join('\n');
+}
+
+function calcular(){
+  const empId=document.getElementById('sel-emp').value;if(!empId)return;
+  const emp=empleados.find(e=>e.id===empId);
+  const mes=document.getElementById('sel-mes').value;
+  const anio=+document.getElementById('sel-anio').value||anioPorDefecto();
+  const sueldo=numEl('inp-sueldo');
+  const consumos=numEl('inp-consumos');
+  const consDesc=document.getElementById('inp-consumos-desc').value.trim();
+  const extra=modoActual==='sueldo'?numEl('inp-extra'):0;
+  const saldoPlanes=modoActual==='sueldo'?numEl('inp-saldo'):0;
+  const activos=modoActual==='sueldo'?planes.filter(p=>p.empId===empId&&+p.pagadas<+p.cuotas):[];
+
+  let base,total;
+  if(modoActual==='aguinaldo'){
+    const meses=numEl('inp-meses')||6;
+    base=Math.round(sueldo/2*(meses/6));
+    total=base-consumos;
+  }else{
+    total=sueldo+extra-consumos-saldoPlanes;
+  }
+
+  let rows='';
+  const rw=(l,v,c)=>`<div class="row-data"><span class="lbl">${l}</span><span class="val ${c}">${fmt(v)}</span></div>`;
+  if(modoActual==='aguinaldo'){rows+=rw('Sueldo base',sueldo,'pos');rows+=rw(`SAC (${numEl('inp-meses')||6}/6 meses)`,base,'pos');}
+  else{rows+=rw('Sueldo base',sueldo,'pos');if(extra)rows+=rw('Extra / Adicional',extra,'pos');}
+  if(consumos)rows+=rw('Consumos'+(consDesc?' ('+consDesc+')':''),consumos,'neg');
+  if(modoActual==='sueldo'){
+    activos.forEach(p=>rows+=rw(`${p.desc} — cuota ${+p.pagadas+1}/${p.cuotas}`,p.montoCuota,'neg'));
+    if(!activos.length&&saldoPlanes)rows+=rw('Descuento planes',saldoPlanes,'neg');
+  }
+  rows+=`<div class="total-row"><span>Total a cobrar</span><span style="color:${total>=0?'var(--green)':'var(--red)'}">${fmt(total)}</span></div>`;
+  document.getElementById('preview-rows').innerHTML=rows;
+
+  const msg=buildMsg({empNombre:emp.nombre,mes,anio,tipo:modoActual,sueldo,consumos,consumosDesc:consDesc,extra,saldoPlanes,total,meses:numEl('inp-meses')||6,planesDetalle:activos});
+  document.getElementById('wa-msg').textContent=msg;
+}
+
+function copiar(){
+  navigator.clipboard.writeText(document.getElementById('wa-msg').textContent).then(()=>toast('Mensaje copiado ✓'));
+}
+
+async function guardarLiq(){
+  const empId=document.getElementById('sel-emp').value;if(!empId)return;
+  const emp=empleados.find(e=>e.id===empId);
+  const mes=document.getElementById('sel-mes').value;
+  const anio=+document.getElementById('sel-anio').value||anioPorDefecto();
+  if(yaLiquidado(empId,mes,anio)){toast('Este mes ya está liquidado');return;}
+
+  const btn=document.getElementById('btn-guardar');
+  btn.disabled=true;btn.textContent='Guardando...';
+
+  const sueldo=numEl('inp-sueldo');
+  const consumos=numEl('inp-consumos');
+  const consDesc=document.getElementById('inp-consumos-desc').value.trim();
+  const extra=modoActual==='sueldo'?numEl('inp-extra'):0;
+  const saldoPlanes=modoActual==='sueldo'?numEl('inp-saldo'):0;
+  const activos=modoActual==='sueldo'?planes.filter(p=>p.empId===empId&&+p.pagadas<+p.cuotas):[];
+
+  let total;
+  if(modoActual==='aguinaldo'){
+    const meses=numEl('inp-meses')||6;
+    const base=Math.round(sueldo/2*(meses/6));
+    total=base-consumos;
+  }else{
+    total=sueldo+extra-consumos-saldoPlanes;
+  }
+
+  const planesSnap=JSON.stringify(activos.map(p=>({id:p.id,desc:p.desc,pagadas:+p.pagadas,cuotas:+p.cuotas,montoCuota:+p.montoCuota})));
+  const obs=activos.map(p=>`${p.desc} ${+p.pagadas+1}/${p.cuotas}`).join(', ');
+  const entry={
+    id:uid(),empId,empNombre:emp.nombre,mes,anio,tipo:modoActual,
+    sueldo,consumos,consumosDesc:consDesc,extra,adelantos:0,saldoPlanes,total,obs,
+    fecha:new Date().toLocaleDateString('es-AR'),
+    msg:document.getElementById('wa-msg').textContent,
+    planesSnap
+  };
+
+  try{
+    // Guardar historial
+    await apiPost({action:'save',sheet:'Historial',data:entry});
+
+    // Avanzar cuotas en Sheets
+    for(const p of activos){
+      const nuevasPagadas=+p.pagadas+1;
+      await apiPost({action:'update',sheet:'Planes',id:p.id,data:{...p,pagadas:nuevasPagadas}});
+      const idx=planes.findIndex(x=>x.id===p.id);
+      if(idx>=0)planes[idx].pagadas=nuevasPagadas;
+    }
+
+    historial.unshift(entry);
+    buildAnioSelects();
+    updateSummary();
+    onMesChange();
+    toast('Liquidación guardada ✓');
+  }catch(e){
+    toast('Error al guardar',4000);console.error(e);
+  }finally{
+    btn.disabled=false;btn.textContent='💾 Guardar (marcar como pagado)';
+  }
+}
+
+// ── HISTORIAL ────────────────────────────────────────────
+function renderHist(){
+  const filtEmp=document.getElementById('filter-emp-hist').value;
+  const filtAnio=document.getElementById('filter-anio-hist').value;
+  let lista=historial.filter(h=>(!filtEmp||h.empId===filtEmp)&&(!filtAnio||(+h.anio||2026)==filtAnio));
+  const cont=document.getElementById('lista-hist');
+  if(!lista.length){cont.innerHTML='<div class="empty">Sin registros</div>';return;}
+
+  const grupos={};
+  lista.forEach(h=>{const k=`${h.mes} ${h.anio||2026}`;if(!grupos[k])grupos[k]=[];grupos[k].push(h);});
+
+  cont.innerHTML=Object.entries(grupos).map(([periodo,items])=>{
+    const rows=items.map(h=>{
+      const esUltima=historial.filter(x=>x.empId===h.empId)[0]?.id===h.id;
+      return`<div class="hist-item" onclick="verDetalle('${h.id}')">
+        <div><div class="hi-title">${h.empNombre} <span class="tag ${h.tipo==='aguinaldo'?'blue':'green'}">${h.tipo==='aguinaldo'?'SAC':'Sueldo'}</span></div>
+        <div class="hi-sub">${h.fecha||''}${h.obs?' · '+h.obs:''}</div></div>
+        <div class="hist-right">
+          <div class="hist-total">${fmt(h.total)}</div>
+          ${esUltima?`<button class="btn sm danger" onclick="event.stopPropagation();eliminarHist('${h.id}')">✕</button>`:''}
+        </div>
+      </div>`;
+    }).join('');
+    return`<div style="padding:8px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border);">${periodo}</div>${rows}`;
+  }).join('');
+}
+
+function verDetalle(id){
+  const h=historial.find(x=>x.id===id);if(!h)return;
+  document.getElementById('det-title').textContent=`${h.empNombre} — ${h.mes} ${h.anio||2026}`;
+  let html=`<div class="detail-section">
+    <div class="detail-section-title">Resumen</div>
+    <div class="row-data"><span class="lbl">Tipo</span><span class="val"><span class="tag ${h.tipo==='aguinaldo'?'blue':'green'}">${h.tipo==='aguinaldo'?'Aguinaldo SAC':'Sueldo mensual'}</span></span></div>
+    <div class="row-data"><span class="lbl">Fecha de pago</span><span class="val">${h.fecha||''}</span></div>
+    <div class="row-data"><span class="lbl">Sueldo base</span><span class="val pos">${fmt(h.sueldo)}</span></div>`;
+  if(+h.extra)html+=`<div class="row-data"><span class="lbl">Extra</span><span class="val pos">${fmt(h.extra)}</span></div>`;
+  if(+h.consumos)html+=`<div class="row-data"><span class="lbl">Consumos${h.consumosDesc?' ('+h.consumosDesc+')':''}</span><span class="val neg">- ${fmt(h.consumos)}</span></div>`;
+  if(+h.saldoPlanes)html+=`<div class="row-data"><span class="lbl">Planes de pago</span><span class="val neg">- ${fmt(h.saldoPlanes)}</span></div>`;
+  if(h.obs)html+=`<div class="row-data"><span class="lbl">Detalle planes</span><span class="val" style="text-align:right;max-width:280px;">${h.obs}</span></div>`;
+  html+=`<div class="total-row"><span>Total cobrado</span><span style="color:${+h.total>=0?'var(--green)':'var(--red)'}">${fmt(h.total)}</span></div></div>`;
+  if(h.msg){
+    html+=`<div class="detail-section"><div class="detail-section-title">Mensaje enviado por WhatsApp</div>
+    <div class="wa-box" id="det-wa">${h.msg}</div>
+    <button class="btn" style="margin-top:8px;" onclick="navigator.clipboard.writeText(document.getElementById('det-wa').textContent).then(()=>toast('Copiado ✓'))">📋 Copiar mensaje</button></div>`;
+  }
+  document.getElementById('det-body').innerHTML=html;
+  document.getElementById('modal-detalle').classList.add('open');
+}
+
+async function eliminarHist(id){
+  const h=historial.find(x=>x.id===id);if(!h)return;
+  const delEmp=historial.filter(x=>x.empId===h.empId);
+  if(delEmp[0]?.id!==id){toast('Solo se puede eliminar la última liquidación de cada empleado');return;}
+  if(!confirm(`¿Eliminar la liquidación de ${h.empNombre} (${h.mes} ${h.anio||2026})?\n\nSe revertirán las cuotas para poder volver a liquidar ese mes.`))return;
+
+  try{
+    await apiPost({action:'delete',sheet:'Historial',id});
+
+    // Revertir cuotas
+    if(h.tipo==='sueldo'&&h.planesSnap){
+      const snap=typeof h.planesSnap==='string'?JSON.parse(h.planesSnap):h.planesSnap;
+      for(const s of (snap||[])){
+        const idx=planes.findIndex(p=>p.id===s.id);
+        if(idx>=0&&+planes[idx].pagadas>0){
+          planes[idx].pagadas=+planes[idx].pagadas-1;
+          await apiPost({action:'update',sheet:'Planes',id:s.id,data:planes[idx]});
+        }
+      }
+    }
+
+    historial=historial.filter(x=>x.id!==id);
+    renderHist();updateSummary();
+    if(document.getElementById('sel-emp').value===h.empId)onMesChange();
+    toast('Eliminado — podés volver a liquidar ese mes');
+  }catch(e){toast('Error al eliminar',4000);console.error(e);}
+}
+
+// ── PLANES ───────────────────────────────────────────────
+function renderPlanes(){
+  const filtro=document.getElementById('filter-emp-planes').value;
+  const lista=planes.filter(p=>!filtro||p.empId===filtro);
+  const cont=document.getElementById('lista-planes');
+  if(!lista.length){cont.innerHTML='<div class="empty">No hay planes</div>';return;}
+  cont.innerHTML=lista.map(p=>{
+    const emp=empleados.find(e=>e.id===p.empId);
+    const pct=Math.round((+p.pagadas/+p.cuotas)*100);
+    const ok=+p.pagadas>=+p.cuotas;
+    const pend=(+p.cuotas-+p.pagadas)*+p.montoCuota;
+    return`<div class="plan-card">
+      <div class="plan-header">
+        <div><div class="plan-desc">${p.desc}</div><div class="plan-sub">${emp?emp.nombre:'—'} · ${fmt(p.montoCuota)}/cuota · Total: ${fmt(+p.total||+p.cuotas*+p.montoCuota)}</div></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="tag ${ok?'green':'amber'}">${ok?'Pagado completo':`${p.pagadas}/${p.cuotas} cuotas`}</span>
+          <button class="btn sm danger" onclick="eliminarPlan('${p.id}')">✕</button>
+        </div>
+      </div>
+      ${!ok?`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:4px;"><span>Pagadas: ${p.pagadas} de ${p.cuotas}</span><span>Resta: ${fmt(pend)}</span></div>`:''}
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function abrirModalPlan(){
+  ['mp-desc','mp-total','mp-cuotas','mp-monto-cuota'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mp-pagadas').value='0';
+  document.getElementById('modal-plan').classList.add('open');
+}
+function calcCuota(){
+  const t=numEl('mp-total'),c=numEl('mp-cuotas');
+  if(t&&c)document.getElementById('mp-monto-cuota').value=Math.round(t/c);
+}
+async function guardarPlan(){
+  const empId=document.getElementById('mp-emp').value;
+  const desc=document.getElementById('mp-desc').value.trim();
+  const cuotas=numEl('mp-cuotas');const montoCuota=numEl('mp-monto-cuota');const pagadas=numEl('mp-pagadas');
+  const total=numEl('mp-total')||cuotas*montoCuota;
+  if(!empId||!desc||!cuotas||!montoCuota){toast('Completá todos los campos');return;}
+  const plan={id:uid(),empId,desc,total,cuotas,montoCuota,pagadas};
+  try{
+    await apiPost({action:'save',sheet:'Planes',data:plan});
+    planes.push(plan);
+    cerrarModal('modal-plan');renderPlanes();toast('Plan guardado ✓');
+  }catch(e){toast('Error al guardar plan',4000);}
+}
+async function eliminarPlan(id){
+  if(!confirm('¿Eliminar este plan?'))return;
+  try{
+    await apiPost({action:'delete',sheet:'Planes',id});
+    planes=planes.filter(p=>p.id!==id);renderPlanes();toast('Plan eliminado');
+  }catch(e){toast('Error al eliminar',4000);}
+}
+
+// ── EMPLEADOS ────────────────────────────────────────────
+function renderEmps(){
+  document.getElementById('lista-emps').innerHTML=empleados.map(e=>`
+    <div class="emp-card">
+      <div class="avatar">${initials(e.nombre)}</div>
+      <div class="emp-info"><div class="emp-name">${e.nombre}</div><div class="emp-salary">Sueldo base: ${fmt(e.sueldo)}</div></div>
+      <button class="btn sm" onclick="abrirModalEmp('${e.id}')">✏️ Editar</button>
+      <button class="btn sm danger" onclick="eliminarEmp('${e.id}')">✕</button>
+    </div>`).join('')||'<div class="empty">No hay empleados</div>';
+}
+function abrirModalEmp(id){
+  editEmpId=id||null;
+  const emp=id?empleados.find(e=>e.id===id):null;
+  document.getElementById('modal-emp-title').textContent=id?'Editar empleado':'Agregar empleado';
+  document.getElementById('me-nombre').value=emp?emp.nombre:'';
+  document.getElementById('me-sueldo').value=emp?emp.sueldo:'';
+  document.getElementById('modal-emp').classList.add('open');
+}
+async function guardarEmp(){
+  const nombre=document.getElementById('me-nombre').value.trim();
+  const sueldo=numEl('me-sueldo');
+  if(!nombre||!sueldo){toast('Completá nombre y sueldo');return;}
+  try{
+    if(editEmpId){
+      const idx=empleados.findIndex(e=>e.id===editEmpId);
+      empleados[idx]={...empleados[idx],nombre,sueldo};
+      await apiPost({action:'update',sheet:'Empleados',id:editEmpId,data:empleados[idx]});
+    }else{
+      const emp={id:uid(),nombre,sueldo};
+      await apiPost({action:'save',sheet:'Empleados',data:emp});
+      empleados.push(emp);
+    }
+    cerrarModal('modal-emp');syncSelects();renderEmps();
+    toast(editEmpId?'Actualizado ✓':'Empleado agregado ✓');
+  }catch(e){toast('Error al guardar',4000);}
+}
+async function eliminarEmp(id){
+  const emp=empleados.find(e=>e.id===id);
+  if(!confirm(`¿Eliminar a ${emp.nombre}?`))return;
+  try{
+    await apiPost({action:'delete',sheet:'Empleados',id});
+    empleados=empleados.filter(e=>e.id!==id);
+    planes=planes.filter(p=>p.empId!==id);
+    syncSelects();renderEmps();toast('Eliminado');
+  }catch(e){toast('Error al eliminar',4000);}
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
+});
+
+// ── ARRANQUE ─────────────────────────────────────────────
+document.getElementById('sb-mes').value=mesPorDefecto();
+document.getElementById('sel-mes').value=mesPorDefecto();
+cargarDatos();
+</script>
+</body>
+</html>
