@@ -409,7 +409,8 @@ function setModo(m,btn){
   document.getElementById('adelantos-en-liq-wrap').style.display=m==='aguinaldo'?'none':'';
   const empId=document.getElementById('sel-emp').value;
   if(empId&&m==='sueldo'){renderPlanesEnLiq(empId);renderAdelantosEnLiq(empId);}
-  calcular();
+  if(empId)onMesChange();
+  else calcular();
 }
 
 // ── SELECTS ─────────────────────────────────────────────
@@ -430,7 +431,7 @@ function getMesLiq(){
     : document.getElementById('sel-mes').value;
 }
 function yaLiquidado(empId,mes,anio){
-  return historial.some(h=>h.empId===empId&&h.mes===mes&&(+h.anio||2026)===anio);
+  return historial.some(h=>h.empId===empId&&h.mes===mes&&(+h.anio||2026)===anio&&h.tipo===modoActual);
 }
 function onEmpChange(){
   const empId=document.getElementById('sel-emp').value;
