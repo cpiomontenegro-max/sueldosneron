@@ -262,7 +262,8 @@ main{max-width:900px;margin:0 auto;padding:20px 16px;}
   <div class="modal">
     <div class="modal-title" id="modal-emp-title">Agregar empleado</div>
     <div class="field" style="margin-bottom:10px;"><label>Nombre</label><input type="text" id="me-nombre"></div>
-    <div class="field"><label>Sueldo base ($)</label><input type="number" id="me-sueldo"></div>
+    <div class="field" style="margin-bottom:10px;"><label>Sueldo base ($)</label><input type="number" id="me-sueldo"></div>
+    <div class="field"><label>Fecha de ingreso</label><input type="date" id="me-ingreso"></div>
     <div class="modal-footer"><button class="btn" onclick="cerrarModal('modal-emp')">Cancelar</button><button class="btn primary" onclick="guardarEmp()">Guardar</button></div>
   </div>
 </div>
@@ -661,13 +662,20 @@ async function eliminarAdelanto(id){
 
 // ── VACACIONES ───────────────────────────────────────────
 function diasDisponibles(empId,anioConsulta){
-  // Primer liquidación del empleado
-  const liqEmp=historial.filter(h=>h.empId===empId).sort((a,b)=>{
-    return(MESES.indexOf(a.mes)+a.anio*12)-(MESES.indexOf(b.mes)+b.anio*12);
-  });
-  if(!liqEmp.length)return{disponibles:0,acumulados:0,aniosCompletos:0,activo:false};
-  const primera=liqEmp[0];
-  const fechaInicio=new Date(primera.anio,MESES.indexOf(primera.mes),1);
+  const emp=empleados.find(e=>e.id===empId);
+  let fechaInicio;
+  if(emp&&emp.fechaIngreso){
+    // Usar fecha de ingreso real del empleado
+    fechaInicio=new Date(emp.fechaIngreso);
+  } else {
+    // Fallback: primera liquidación registrada
+    const liqEmp=historial.filter(h=>h.empId===empId).sort((a,b)=>{
+      return(MESES.indexOf(a.mes)+a.anio*12)-(MESES.indexOf(b.mes)+b.anio*12);
+    });
+    if(!liqEmp.length)return{disponibles:0,acumulados:0,aniosCompletos:0,activo:false};
+    const primera=liqEmp[0];
+    fechaInicio=new Date(primera.anio,MESES.indexOf(primera.mes),1);
+  }
   const hoyDate=new Date();
   const msDiff=hoyDate-fechaInicio;
   const aniosCompletos=Math.floor(msDiff/(1000*60*60*24*365));
@@ -792,7 +800,7 @@ function renderEmps(){
   document.getElementById('lista-emps').innerHTML=empleados.map(e=>`
     <div class="emp-card">
       <div class="avatar">${initials(e.nombre)}</div>
-      <div class="emp-info"><div class="emp-name">${e.nombre}</div><div class="emp-salary">Sueldo base: ${fmt(e.sueldo)}</div></div>
+      <div class="emp-info"><div class="emp-name">${e.nombre}</div><div class="emp-salary">Sueldo base: ${fmt(e.sueldo)}${e.fechaIngreso?` · Ingreso: ${e.fechaIngreso}`:''}</div></div>
       <button class="btn sm" onclick="abrirModalEmp('${e.id}')">✏️ Editar</button>
       <button class="btn sm danger" onclick="eliminarEmp('${e.id}')">✕</button>
     </div>`).join('')||'<div class="empty">No hay empleados</div>';
@@ -802,14 +810,16 @@ function abrirModalEmp(id){
   document.getElementById('modal-emp-title').textContent=id?'Editar empleado':'Agregar empleado';
   document.getElementById('me-nombre').value=emp?emp.nombre:'';
   document.getElementById('me-sueldo').value=emp?emp.sueldo:'';
+  document.getElementById('me-ingreso').value=emp?emp.fechaIngreso||'':'';
   document.getElementById('modal-emp').classList.add('open');
 }
 async function guardarEmp(){
   const nombre=document.getElementById('me-nombre').value.trim();const sueldo=numEl('me-sueldo');
+  const fechaIngreso=document.getElementById('me-ingreso').value||'';
   if(!nombre||!sueldo){toast('Completá nombre y sueldo');return;}
   try{
-    if(editEmpId){const idx=empleados.findIndex(e=>e.id===editEmpId);empleados[idx]={...empleados[idx],nombre,sueldo};await apiPost({action:'update',sheet:'Empleados',id:editEmpId,data:empleados[idx]});}
-    else{const emp={id:uid(),nombre,sueldo};await apiPost({action:'save',sheet:'Empleados',data:emp});empleados.push(emp);}
+    if(editEmpId){const idx=empleados.findIndex(e=>e.id===editEmpId);empleados[idx]={...empleados[idx],nombre,sueldo,fechaIngreso};await apiPost({action:'update',sheet:'Empleados',id:editEmpId,data:empleados[idx]});}
+    else{const emp={id:uid(),nombre,sueldo,fechaIngreso};await apiPost({action:'save',sheet:'Empleados',data:emp});empleados.push(emp);}
     cerrarModal('modal-emp');syncSelects();renderEmps();toast(editEmpId?'Actualizado ✓':'Empleado agregado ✓');
   }catch(e){toast('Error',4000);}
 }
